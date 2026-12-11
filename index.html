@@ -24,6 +24,8 @@ body{display:grid;place-items:center;font-family:Rye,Georgia,serif}
 #film{pointer-events:none}
 #start{border:0;padding:0;margin:0;background:#000;cursor:pointer;transition:opacity .6s}
 #start.gone{opacity:0;pointer-events:none}
+#wait{display:none;background:#000;cursor:pointer;transition:opacity .8s}
+#wait.gone{opacity:0;pointer-events:none}
 #start:focus-visible{outline:4px solid #f2c14e;outline-offset:-8px}
 .pulse{transform-origin:180px 300px;animation:pl 1.1s ease-in-out infinite}
 @keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
@@ -46,6 +48,7 @@ body{display:grid;place-items:center;font-family:Rye,Georgia,serif}
   <div class="layer" id="film"></div>
   <div id="end"><button id="again" type="button">Se igjen</button><a id="howto" href="https://youtu.be/difSEK9A6f0" target="_blank" rel="noopener">Slik spiller du</a></div>
   <button class="layer" id="start" type="button" aria-label="Trykk her for å starte filmen"></button>
+  <div class="layer" id="wait"></div>
 </div>
 <script>
 {
@@ -298,7 +301,7 @@ function scene4(){
       P4.push({id,x,y,t:22.1+gi*.55+k*.022});k++}
     for(let s=0;s<3;s++){const x=x0+85,y=y0+8+s*17,id=pid();pcs+=`<g id="${id}" opacity="0"><path d="M-5 6 V-1 L0 -6 L5 -1 V6Z" fill="${c}"${K(1.2)}/><rect x="-1.5" y="1.5" width="3" height="4.5" fill="${INK}"/></g>`;P4.push({id,x,y,t:22.1+gi*.55+k*.022});k++}});
   ['#d9483b','#3f74c4','#3f9a4f','#f2c24b','#3a3a40'].forEach((c,i)=>{const id=pid();pcs+=`<g id="${id}" opacity="0"><circle r="4.2" fill="${c}"${K(1)}/></g>`;P4.push({id,x:BX+6+i*1.4,y:BY+6-i*1.6,t:26.8+i*.07})});
-  for(let k=1;k>=0;k--){const id=pid();pcs+=`<g id="${id}" opacity="0">${ticket(36,52,k?'#2a3f78':'#2f6b6a')}</g>`;P4.push({id,x:k?300:252,y:520,t:26.3+(1-k)*.2})}
+  for(let k=1;k>=0;k--){const id=pid();pcs+=`<g id="${id}" opacity="0">${ticket(36,52,k?'#2a3f78':'#2f6b6a')}</g>`;P4.push({id,x:k?318:272,y:548,t:26.3+(1-k)*.2})}
   C4=[];const cw=50,ch=34,cy=396;
   for(let k=2;k>=0;k--){const id='d4_'+k;pcs+=`<g id="${id}" opacity="0">${back(cw,ch,'#284a86')}</g>`;C4.push({id,x:16+k*1.2,y:cy-k*1.6,deck:1,t:24.95+(2-k)*.06})}
   ['loco','#d0453b','#3f74c4','#e88a35','#9a5ab8'].forEach((c,i)=>{const id='c4_'+i;pcs+=`<g id="${id}" opacity="0">${face(cw,ch,c)}</g>`;C4.push({id,x:16+(i+1)*(cw+6.4),y:cy,t:25.25+i*.2})});
@@ -307,7 +310,7 @@ function scene4(){
   o+=`<path id="arc4" d="M22 148 Q180 8 338 148" fill="none"/>`;
   const txt=(fill,dx,dy,st='')=>`<text font-family="Yesteryear, cursive" font-size="84" text-anchor="middle" fill="${fill}" transform="translate(${dx} ${dy})"${st}><textPath href="#arc4" startOffset="50%">Kos deg!</textPath></text>`;
   o+=`<g mask="url(#m4)">${txt(INK,4,5)}${txt('#d9483b',0,0,` stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round"`)}</g>`;
-  o+=`<clipPath id="sigc"><rect id="sigr" x="90" y="118" width="0" height="42"/></clipPath><g clip-path="url(#sigc)"><text x="180" y="148" text-anchor="middle" font-family="Yesteryear, cursive" font-size="27" textLength="172" lengthAdjust="spacingAndGlyphs" fill="${CR2}" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Hilsen Flemming</text></g>`;
+  o+=`<clipPath id="sigc"><rect id="sigr" x="90" y="111" width="0" height="42"/></clipPath><g clip-path="url(#sigc)"><text x="180" y="141" text-anchor="middle" font-family="Yesteryear, cursive" font-size="27" textLength="172" lengthAdjust="spacingAndGlyphs" fill="${CR2}" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Hilsen Flemming</text></g>`;
   o+=`<polygon id="pen4" points="${starPts(0,0,9,3.5)}" fill="${YEL}"${K(1.6)} opacity="0"/>`;
   [[44,92],[318,90],[308,152],[92,44],[268,40],[22,140],[52,152]].forEach(([x,y],i)=>o+=`<polygon id="sp4_${i}" points="${starPts(0,0,7,2.8)}" fill="${YEL}"${K(1.4)} opacity="0" data-x="${x}" data-y="${y}"/>`);
   $('s4').innerHTML=svg(o,d,'Et togspill med Europakart er satt opp på et bord, klart til å spilles. Over står Kos deg!');
@@ -366,8 +369,9 @@ const sparkle=(t,base=84,n=5,step=.07,vol=.07)=>{[0,4,7,12,16,19,24].slice(0,n).
 function whistle(t,a,b,dur,vol=.1){const o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),g=AC.createGain();o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+dur);l.frequency.value=12;lg.gain.value=a*.03;l.connect(lg).connect(o.frequency);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+dur*.8);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g).connect(OUT);o.start(t);l.start(t);o.stop(t+dur+.05);l.stop(t+dur+.05)}
 function schedule(t0){
+  const t1=t0+1.2;
   // Jingle Bells (traditional, public domain) as a bouncy polka: 150 bpm.
-  const B=.4,C0=t0+5.8,beat=k=>C0+k*B;
+  const B=.4,C0=t1+5.8,beat=k=>C0+k*B;
   const kick=(t,v=.42)=>tone(t,130,.22,{vol:v,to:42});
   const snare=(t,v=.2)=>{noise(t,.15,{vol:v,fr:1900,q:.8});tone(t,210,.07,{vol:v*.45,type:'triangle',to:150})};
   const hat=(t,v=.035)=>noise(t,.05,{vol:v,type:'highpass',fr:7500});
@@ -380,10 +384,10 @@ function schedule(t0){
   const stab=(t,ch,d=.12,v=.035)=>ch.forEach(m=>synth(t,m,d,v,'square',2000));
   const CH={C:[60,64,67],F:[60,65,69],G:[59,62,67]},ROOT={C:36,F:41,G:43};
   // intro: the Shchedryk motif ("Carol of the Bells") on a music box, A minor, 3/4, with a falling bass
-  [[0,57],[1,55],[2,53],[3,52]].forEach(([bar,bm])=>{const t=t0+.2+bar*3*B;
+  [[0,57],[1,57],[2,55],[3,53],[4,52]].forEach(([bar,bm])=>{const t=t0+.2+bar*3*B;
     [[84,0],[83,1],[84,1.5],[81,2]].forEach(([m,b])=>bell(t+b*B,m,.06,.9));
-    bell(t,bm,.05,1.4);if(bar>=2)bell(t+B,bm+12,.025,.8)});
-  [5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7].forEach((s,i)=>snare(t0+s,.08+i*.025));kick(t0+5.0);kick(t0+5.4);
+    if(bar>0)bell(t,bm,.05,1.4);if(bar>=3)bell(t+B,bm+12,.025,.8)});
+  [5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7].forEach((s,i)=>snare(t1+s,.08+i*.025));kick(t1+5.0);kick(t1+5.4);
   const MEL=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
     [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,1]];
   let k=0;MEL.forEach(([m,l])=>{synth(beat(k),m,l*B*.85,.07);bell(beat(k),m+12,.03,Math.min(1,l*B+.3));k+=l});
@@ -401,47 +405,48 @@ function schedule(t0){
   kick(beat(62));stab(beat(62),CH.C,.1,.04);stab(beat(62.5),CH.C,.1,.04);bass(beat(62),31,.12);bass(beat(62.5),35,.12);
   const fin=beat(63);kick(fin,.55);crash(fin,.22);bass(fin,24,1.4,.18);bass(fin,36,1.4,.12);[60,64,67,72].forEach(m=>synth(fin,m,1.3,.035,'sawtooth',3000));[84,88,91,96].forEach((m,i)=>bell(fin+i*.03,m,.04,2.4));
   // scene 1
-  noise(t0+1.65,.05,{vol:.25,fr:3000,q:4});noise(t0+1.77,.04,{vol:.2,fr:2200,q:4});
-  {const o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),bp=AC.createBiquadFilter(),g=AC.createGain(),t=t0+2.0;o.type='sawtooth';o.frequency.value=95;l.frequency.value=9;lg.gain.value=30;l.connect(lg).connect(o.frequency);
+  noise(t1+1.65,.05,{vol:.25,fr:3000,q:4});noise(t1+1.77,.04,{vol:.2,fr:2200,q:4});
+  {const o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),bp=AC.createBiquadFilter(),g=AC.createGain(),t=t1+2.0;o.type='sawtooth';o.frequency.value=95;l.frequency.value=9;lg.gain.value=30;l.connect(lg).connect(o.frequency);
     bp.type='bandpass';bp.frequency.value=900;bp.Q.value=7;g.gain.setValueAtTime(0,t);[.06,.02,.08,.03,.07,.0].forEach((v,i)=>g.gain.linearRampToValueAtTime(v,t+.25+i*.25));o.connect(bp).connect(g).connect(OUT);o.start(t);l.start(t);o.stop(t+1.8);l.stop(t+1.8)}
-  sparkle(t0+2.7,84,5,.09,.07);
-  [3.5,3.86].forEach(s=>tone(t0+s,330,.2,{vol:.1,to:760}));
-  whistle(t0+5.3,1400,500,.45,.06);
+  sparkle(t1+2.7,84,5,.09,.07);
+  [3.5,3.86].forEach(s=>tone(t1+s,330,.2,{vol:.1,to:760}));
+  whistle(t1+5.3,1400,500,.45,.06);
   // scene 2: woodblock footsteps on the beat
-  [6.6,7.0,7.4,7.8,8.2,8.6].forEach((s,i)=>{tone(t0+s,i%2?720:960,.07,{type:'triangle',vol:.22});noise(t0+s,.03,{vol:.1,fr:1600,q:3})});
-  sparkle(t0+9.55,79,6,.06,.075);
-  [10.4,10.95].forEach(s=>tone(t0+s,300,.22,{vol:.11,to:820}));
-  whistle(t0+13.0,1400,500,.4,.06);
+  [6.6,7.0,7.4,7.8,8.2,8.6].forEach((s,i)=>{tone(t1+s,i%2?720:960,.07,{type:'triangle',vol:.22});noise(t1+s,.03,{vol:.1,fr:1600,q:3})});
+  sparkle(t1+9.55,79,6,.06,.075);
+  [10.4,10.95].forEach(s=>tone(t1+s,300,.22,{vol:.11,to:820}));
+  whistle(t1+13.0,1400,500,.4,.06);
   // scene 3
-  noise(t0+15.2,.5,{vol:.22,fr:1500,to:5500,q:2,at:.02});noise(t0+15.75,.15,{vol:.15,fr:4000,to:1500,q:2});
-  noise(t0+16.2,.6,{vol:.32,type:'lowpass',fr:160,at:.05});noise(t0+17.3,.65,{vol:.45,type:'lowpass',fr:180,at:.05});tone(t0+17.3,70,.6,{vol:.2,to:55});
-  tone(t0+18.02,900,.14,{vol:.08,to:1500,type:'triangle'});noise(t0+18.3,.1,{vol:.3,type:'lowpass',fr:500});
-  noise(t0+18.6,.7,{vol:.6,type:'lowpass',fr:900,to:120,at:.003});tone(t0+18.6,170,.55,{vol:.5,to:42});
-  for(let i=0;i<8;i++)bell(t0+18.65+i*.07,88+((i*5)%12),.04,.5);
+  noise(t1+15.2,.5,{vol:.22,fr:1500,to:5500,q:2,at:.02});noise(t1+15.75,.15,{vol:.15,fr:4000,to:1500,q:2});
+  noise(t1+16.2,.6,{vol:.32,type:'lowpass',fr:160,at:.05});noise(t1+17.3,.65,{vol:.45,type:'lowpass',fr:180,at:.05});tone(t1+17.3,70,.6,{vol:.2,to:55});
+  tone(t1+18.02,900,.14,{vol:.08,to:1500,type:'triangle'});noise(t1+18.3,.1,{vol:.3,type:'lowpass',fr:500});
+  noise(t1+18.6,.7,{vol:.6,type:'lowpass',fr:900,to:120,at:.003});tone(t1+18.6,170,.55,{vol:.5,to:42});
+  for(let i=0;i<8;i++)bell(t1+18.65+i*.07,88+((i*5)%12),.04,.5);
   // the reaction: slide whistle and eye pop
-  whistle(t0+18.95,500,1600,.28,.09);tone(t0+19.12,220,.35,{vol:.16,to:720});tone(t0+19.12,110,.35,{vol:.1,to:360,type:'triangle'});
-  noise(t0+19.6,.6,{vol:.12,fr:500,to:2600,q:1.2,at:.2});
+  whistle(t1+18.95,500,1600,.28,.09);tone(t1+19.12,220,.35,{vol:.16,to:720});tone(t1+19.12,110,.35,{vol:.1,to:360,type:'triangle'});
+  noise(t1+19.6,.6,{vol:.12,fr:500,to:2600,q:1.2,at:.2});
   // scene 4
-  tone(t0+21.55,72,.4,{vol:.55,to:44});noise(t0+21.55,.18,{vol:.35,type:'lowpass',fr:420});
-  for(let g=0;g<5;g++)for(let i=0;i<10;i++)noise(t0+22.25+g*.55+i*.035+Math.random()*.02,.03,{vol:.16,fr:2300+Math.random()*900,q:3});
-  noise(t0+25.0,.1,{vol:.25,type:'lowpass',fr:600});
-  for(let i=0;i<5;i++)noise(t0+25.3+i*.2,.08,{vol:.14,type:'highpass',fr:3000,at:.01});
-  [26.35,26.55].forEach(s=>noise(t0+s,.08,{vol:.2,type:'lowpass',fr:700}));
-  for(let i=0;i<5;i++)noise(t0+26.85+i*.07,.025,{vol:.12,fr:3200,q:4});
-  noise(t0+27.4,2.8,{vol:.035,type:'highpass',fr:6000,at:.3});
-  sparkle(t0+30.0,84,5,.06,.035);
-  noise(t0+30.3,.9,{vol:.03,type:'highpass',fr:6500,at:.2});
-  for(let i=0;i<6;i++)tone(t0+32.62+i*.06,i%2?1300:1100,.04,{type:'triangle',vol:.14});
-  whistle(t0+33.02,700,1700,.16,.08);[33.22,33.3].forEach(s=>whistle(t0+s,1900,2300,.06,.06));
-  for(let i=0;i<8;i++)tone(t0+33.25+i*.055,i%2?1400:1150,.035,{type:'triangle',vol:.13});
+  tone(t1+21.55,72,.4,{vol:.55,to:44});noise(t1+21.55,.18,{vol:.35,type:'lowpass',fr:420});
+  for(let g=0;g<5;g++)for(let i=0;i<10;i++)noise(t1+22.25+g*.55+i*.035+Math.random()*.02,.03,{vol:.16,fr:2300+Math.random()*900,q:3});
+  noise(t1+25.0,.1,{vol:.25,type:'lowpass',fr:600});
+  for(let i=0;i<5;i++)noise(t1+25.3+i*.2,.08,{vol:.14,type:'highpass',fr:3000,at:.01});
+  [26.35,26.55].forEach(s=>noise(t1+s,.08,{vol:.2,type:'lowpass',fr:700}));
+  for(let i=0;i<5;i++)noise(t1+26.85+i*.07,.025,{vol:.12,fr:3200,q:4});
+  noise(t1+27.4,2.8,{vol:.035,type:'highpass',fr:6000,at:.3});
+  sparkle(t1+30.0,84,5,.06,.035);
+  noise(t1+30.3,.9,{vol:.03,type:'highpass',fr:6500,at:.2});
+  for(let i=0;i<6;i++)tone(t1+32.62+i*.06,i%2?1300:1100,.04,{type:'triangle',vol:.14});
+  whistle(t1+33.02,700,1700,.16,.08);[33.22,33.3].forEach(s=>whistle(t1+s,1900,2300,.06,.06));
+  for(let i=0;i<8;i++)tone(t1+33.25+i*.055,i%2?1400:1150,.035,{type:'triangle',vol:.13});
 }
 
 /* ================= render ================= */
+const HOLD=1.2;
 const SC=['s1','s2','s3','s3b','s4'].map($);
 const show=(i,on)=>{SC[i].style.display=on?'block':'none'};
 const beatC=t=>Math.cos(2*Math.PI*(t-5.8)/.8), beatH=(t,ph=0)=>Math.abs(Math.sin(Math.PI*(t-5.8)/.4+ph));
 function render(T){
-  const fi=Math.floor(T*12),t=fi/12;
+  const fi=Math.floor(T*12),tq=fi/12,t=tq<.85?tq:tq<.85+HOLD?.85:tq-HOLD;
   show(0,t<5.75);show(1,t>=5.75&&t<13.4);show(2,t>=13.4&&t<18.95);show(3,t>=18.95&&t<20.2);show(4,t>=20.2);
   $('flash').style.opacity=t<20.2?seg(t,19.75,20.15):1-seg(t,20.35,21.0);
   if(t<5.75)r1(t);else if(t<13.4)r2(t);else if(t<18.95)r3(t);else if(t<20.2)r3b(t);else r4(t);
@@ -537,22 +542,68 @@ function r4(t){
   const w=eIO(seg(t,27.4,30.2));$('m4p').setAttribute('stroke-dashoffset',f(1-w));
   const w2=eIO(seg(t,30.3,31.2));$('sigr').setAttribute('width',f(184*w2));
   const pen=$('pen4');if(t>27.4&&t<30.2){const[x,y]=QP([22,122],[180,-18],[338,122],w);pen.setAttribute('opacity',1);pen.setAttribute('transform',`translate(${f(x)} ${f(y)}) rotate(${f(t*300)})`)}
-  else if(t>=30.2&&t<31.4){pen.setAttribute('opacity',f(1-seg(t,31.2,31.4)));pen.setAttribute('transform',`translate(${f(90+184*w2)} 138) rotate(${f(t*300)})`)}else pen.setAttribute('opacity',0);
+  else if(t>=30.2&&t<31.4){pen.setAttribute('opacity',f(1-seg(t,31.2,31.4)));pen.setAttribute('transform',`translate(${f(90+184*w2)} 131) rotate(${f(t*300)})`)}else pen.setAttribute('opacity',0);
   for(let i=0;i<7;i++){const e=$('sp4_'+i),q=seg(t,30.0+i*.08,30.4+i*.08),tw=t>30.6?.75+.25*Math.sin(t*3+i*1.7):1;
     e.setAttribute('opacity',f(eO(q)));e.setAttribute('transform',`translate(${e.dataset.x} ${e.dataset.y}) scale(${f(eBack(q)*tw)}) rotate(${f(t*20+i*30)})`)}
 }
+
+/* ================= before Christmas Eve: a countdown ================= */
+const OPEN=new Date(2026,11,24,0,0,0);
+function waitScreen(){
+  let o=`<rect width="360" height="640" fill="${CR}"/><g id="wrays">`;
+  for(let i=0;i<28;i+=2){const a=i*2*Math.PI/28,a2=a+Math.PI/28;o+=`<path d="M0 0 L${f(800*Math.cos(a))} ${f(800*Math.sin(a))} L${f(800*Math.cos(a2))} ${f(800*Math.sin(a2))}Z" fill="#e2d1a8"/>`}
+  o+=`</g>`;
+  o+=`<text x="180" y="58" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="28" fill="${INK}">Ikke ennå,</text>`;
+  o+=`<text x="180" y="116" text-anchor="middle" font-family="Yesteryear, cursive" font-size="60" fill="${RED}" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">Karyna!</text>`;
+  // the gift, locked, with the nisse standing guard on the lid
+  o+=`<g id="wgift"><ellipse cx="180" cy="434" rx="86" ry="9" fill="${INK}" opacity=".22"/><rect x="110" y="318" width="140" height="112" fill="${RED}"/>`;
+  for(let j=334;j<426;j+=22)for(let i=126+((j-334)%44?11:0);i<246;i+=22)o+=`<circle cx="${i}" cy="${j}" r="4" fill="${CR2}"/>`;
+  o+=`<rect x="110" y="318" width="140" height="112" fill="none"${K(3.5)}/><rect x="171" y="318" width="18" height="112" fill="${CR2}"${K(2.5)}/><rect x="110" y="350" width="140" height="16" fill="${CR2}"${K(2.5)}/>`;
+  o+=`<rect x="102" y="300" width="156" height="22" fill="${RED}"${K(3.5)}/><rect x="171" y="300" width="18" height="22" fill="${CR2}"${K(2.5)}/>`;
+  o+=`<g id="wlock"><path d="M166 384 v-14 a14 14 0 0 1 28 0 v14" fill="none" stroke="${INK}" stroke-width="10"/><path d="M166 384 v-14 a14 14 0 0 1 28 0 v14" fill="none" stroke="${GRY}" stroke-width="5"/>`;
+  o+=`<rect x="152" y="380" width="56" height="42" rx="6" fill="${YEL}"${K(3)}/><circle cx="180" cy="396" r="5.5" fill="${INK}"/><rect x="177.5" y="398" width="5" height="12" rx="1.5" fill="${INK}"/></g>`;
+  o+=`<g transform="translate(180 300) scale(1.25)">${nisseB('wn')}</g></g>`;
+  // the countdown
+  o+=`<text x="180" y="464" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="15" fill="${INK}">Filmen åpnes om</text>`;
+  ['dager','timer','min','sek'].forEach((l,i)=>{const x=22+i*82;
+    o+=`<rect x="${x}" y="476" width="70" height="62" rx="6" fill="${CR2}"${K(3)}/><line x1="${x+3}" x2="${x+67}" y1="507" y2="507" stroke="${INK}" stroke-width="1" opacity=".25"/>`;
+    o+=`<text id="cd${i}" x="${x+35}" y="520" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="32" fill="${RED}">00</text>`;
+    o+=`<text x="${x+35}" y="558" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="13" fill="${INK}">${l}</text>`});
+  o+=`<text x="180" y="606" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="15" fill="${INK}">Skann koden igjen på julaften</text>`;
+  o+=`<rect width="360" height="640" fill="url(#wvig)" pointer-events="none"/>`;
+  $('wait').innerHTML=svg(o,`<radialGradient id="wvig" cx="50%" cy="48%" r="74%"><stop offset=".6" stop-color="#1a120a" stop-opacity="0"/><stop offset="1" stop-color="#1a120a" stop-opacity=".5"/></radialGradient>`,'Ikke ennå, Karyna! Filmen åpnes på julaften, 24. desember.');
+  const sign=$('wnheld');sign.setAttribute('opacity',1);
+  sign.innerHTML=`<line x1="0" y1="-88" x2="0" y2="-80" stroke="${INK}" stroke-width="2"/><rect x="-33" y="-118" width="66" height="30" rx="3" fill="${CR2}"${K(2.5)}/><text x="0" y="-98.5" text-anchor="middle" font-family="Rye, Georgia, serif" font-size="10.5" textLength="54" lengthAdjust="spacingAndGlyphs" fill="${RED}">IKKE KIKK!</text>`;
+  poseN('wn',{hands:[[-15,-90],[15,-90]]});
+}
+let wt0=0,wraf=0,nope=-9;
+function waitLoop(now){
+  const ms=OPEN-Date.now();if(ms<=0){unlock();return}
+  const tt=Math.floor((now-wt0)/1000*12)/12;
+  $('wrays').setAttribute('transform',`translate(180 370) rotate(${f(tt*6)})`);
+  const ns=tt-nope,shake=ns<.9?Math.sin(ns*42)*12*(1-ns/.9):0,g=tt%4,jig=g>3.4?Math.sin((g-3.4)*50)*3:0;
+  $('wgift').setAttribute('transform',`translate(180 430) rotate(${f(jig)}) translate(-180 -430)`);
+  $('wn').setAttribute('transform',`rotate(${f(Math.sin(tt*2.2)*4+shake)}) translate(0 ${f(-Math.abs(Math.sin(tt*2.2))*2)})`);
+  $('wlock').setAttribute('transform',`rotate(${f(jig*2.5)} 180 370)`);
+  const sec=Math.floor(ms/1000),v=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
+  v.forEach((x,i)=>{const e=$('cd'+i),tx=String(x).padStart(2,'0');if(e.textContent!==tx)e.textContent=tx});
+  wraf=requestAnimationFrame(waitLoop)}
+function unlock(){cancelAnimationFrame(wraf);$('wait').classList.add('gone');$('start').inert=false}
+function nei(){nope=Math.floor((performance.now()-wt0)/1000*12)/12;
+  try{if(!AC)initAudio();if(AC.state!=='running')AC.resume();const n=AC.currentTime+.03;whistle(n,950,620,.16,.08);whistle(n+.24,950,500,.22,.08)}catch(e){}}
 
 /* ================= run ================= */
 scene1();scene2();scene4();scene3();scene3b();startScreen();film();
 ['r1n','r2n'].forEach(id=>poseN(id));poseN('n4');
 const STOLEN=P4.find(p=>p.x===311&&Math.abs(p.y-449.75)<.01);STOLEN.stolen=1;$('n4w').parentNode.appendChild($(STOLEN.id));
-let t0=null,raf=0;const END=34.2;
-function loop(){const t=AC.currentTime-t0;render(Math.max(0,t));if(t>END)$('end').classList.add('on');if(t<38)raf=requestAnimationFrame(loop)}
+let t0=null,raf=0;const END=35.4;
+function loop(){const t=AC.currentTime-t0;render(Math.max(0,t));if(t>END)$('end').classList.add('on');if(t<39.5)raf=requestAnimationFrame(loop)}
 function play(){if(!AC)initAudio();if(AC.state!=='running')AC.resume();$('end').classList.remove('on');t0=AC.currentTime+.15;schedule(t0);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 $('start').addEventListener('click',()=>{$('start').classList.add('gone');play()});
 $('again').addEventListener('click',play);
 const q=new URLSearchParams(location.search).get('t');
 if(q!==null){$('start').style.display='none';render(+q);if(+q>END)$('end').classList.add('on')}else render(0);
+if(q===null&&location.hash!=='#test'&&Date.now()<OPEN){waitScreen();$('start').inert=true;$('wait').style.display='block';$('wait').addEventListener('click',nei);wt0=performance.now();wraf=requestAnimationFrame(waitLoop)}
 }
 </script>
 </body></html>
